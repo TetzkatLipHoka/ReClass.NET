@@ -111,7 +111,7 @@ namespace ReClassNET.DataExchange.ReClass
 					.Elements(XmlClassElement)
 					.DistinctBy(e => e.Attribute(XmlUuidAttribute)?.Value))
 				{
-					var node = new ClassNode(true)
+					var node = new ClassNode(false)
 					{
 						Uuid = ParseUuid(element.Attribute(XmlUuidAttribute)?.Value),
 						Name = element.Attribute(XmlNameAttribute)?.Value ?? string.Empty,

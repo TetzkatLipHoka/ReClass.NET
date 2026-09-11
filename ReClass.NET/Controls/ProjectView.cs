@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.Contracts;
@@ -69,6 +69,7 @@ namespace ReClassNET.Controls
 					.Select(w => w.ResolveMostInnerNode())
 					.OfType<ClassNode>()
 					.Distinct()
+					.OrderBy(c => c.Name, StringComparer.CurrentCulture)
 					.ToList();
 
 				if (distinctClasses.IsEquivalentTo(Nodes.Cast<ClassTreeNode>().Select(t => t.ClassNode)))
@@ -116,27 +117,62 @@ namespace ReClassNET.Controls
 			}
 		}
 
-		private class NodeSorter : IComparer
+		// The WinForms TreeViewNodeSorter makes every Add a linear scan and every Sort() a selection sort,
+		// which is O(n^2) and takes ~15s for 16k classes. Keep the children sorted ourselves instead.
+		private static int FindInsertIndex(TreeNodeCollection nodes, string text)
 		{
-			public int Compare(object x, object y)
+			var lo = 0;
+			var hi = nodes.Count;
+			while (lo < hi)
 			{
-				var compare = Application.CurrentCulture.CompareInfo;
-
-				if (x is ClassTreeNode cn1 && y is ClassTreeNode cn2)
+				var mid = (lo + hi) / 2;
+				if (StringComparer.CurrentCulture.Compare(nodes[mid].Text, text) <= 0)
 				{
-					return compare.Compare(cn1.Text, cn2.Text);
+					lo = mid + 1;
 				}
-				if (x is EnumTreeNode en1 && y is EnumTreeNode en2)
+				else
 				{
-					return compare.Compare(en1.Text, en2.Text);
+					hi = mid;
 				}
-				if (x is TreeNode tn1 && tn1.Parent == null && y is TreeNode tn2 && tn2.Parent == null)
-				{
-					return (int)tn1.Tag - (int)tn2.Tag;
-				}
-
-				return 0;
 			}
+			return lo;
+		}
+
+		private static void InsertSorted(TreeNode parent, IEnumerable<TreeNode> newNodes)
+		{
+			var sorted = newNodes.OrderBy(n => n.Text, StringComparer.CurrentCulture).ToArray();
+			if (parent.Nodes.Count == 0)
+			{
+				parent.Nodes.AddRange(sorted);
+				return;
+			}
+
+			foreach (var node in sorted)
+			{
+				parent.Nodes.Insert(FindInsertIndex(parent.Nodes, node.Text), node);
+			}
+		}
+
+		/// <summary>Moves the node to its sorted position if its text no longer fits between its neighbours.</summary>
+		private static void Resort(TreeNode node)
+		{
+			var parent = node.Parent;
+			if (parent == null)
+			{
+				return;
+			}
+
+			var index = node.Index;
+			var prev = index > 0 ? parent.Nodes[index - 1] : null;
+			var next = index < parent.Nodes.Count - 1 ? parent.Nodes[index + 1] : null;
+			if ((prev == null || StringComparer.CurrentCulture.Compare(prev.Text, node.Text) <= 0)
+				&& (next == null || StringComparer.CurrentCulture.Compare(node.Text, next.Text) <= 0))
+			{
+				return;
+			}
+
+			node.Remove();
+			parent.Nodes.Insert(FindInsertIndex(parent.Nodes, node.Text), node);
 		}
 
 		private readonly TreeNode enumsRootNode;
@@ -228,7 +264,6 @@ namespace ReClassNET.Controls
 
 			DoubleBuffered = true;
 
-			projectTreeView.TreeViewNodeSorter = new NodeSorter();
 			projectTreeView.ImageList = new ImageList();
 			projectTreeView.ImageList.Images.Add(Properties.Resources.B16x16_Text_List_Bullets);
 			projectTreeView.ImageList.Images.Add(Properties.Resources.B16x16_Class_Type);
@@ -397,14 +432,9 @@ namespace ReClassNET.Controls
 
 			projectTreeView.BeginUpdate();
 
-			foreach (var @class in classes)
-			{
-				classesRootNode.Nodes.Add(new ClassTreeNode(@class, this));
-			}
+			InsertSorted(classesRootNode, classes.Select(c => new ClassTreeNode(c, this)));
 
 			classesRootNode.Expand();
-
-			projectTreeView.Sort();
 
 			projectTreeView.EndUpdate();
 		}
@@ -468,12 +498,11 @@ namespace ReClassNET.Controls
 
 			projectTreeView.BeginUpdate();
 
-			foreach (var tn in FindClassTreeNodes(@class))
+			foreach (var tn in FindClassTreeNodes(@class).ToList())
 			{
 				tn.Update();
+				Resort(tn);
 			}
-
-			projectTreeView.Sort();
 
 			projectTreeView.EndUpdate();
 		}
@@ -495,14 +524,9 @@ namespace ReClassNET.Controls
 
 			projectTreeView.BeginUpdate();
 
-			foreach (var @enum in enums)
-			{
-				enumsRootNode.Nodes.Add(new EnumTreeNode(@enum));
-			}
+			InsertSorted(enumsRootNode, enums.Select(e => new EnumTreeNode(e)));
 
 			enumsRootNode.ExpandAll();
-
-			projectTreeView.Sort();
 
 			projectTreeView.EndUpdate();
 		}
@@ -524,13 +548,12 @@ namespace ReClassNET.Controls
 			if (node != null)
 			{
 				node.Update();
+				Resort(node);
 			}
 			else
 			{
 				AddEnum(@enum);
 			}
-
-			projectTreeView.Sort();
 
 			projectTreeView.EndUpdate();
 		}

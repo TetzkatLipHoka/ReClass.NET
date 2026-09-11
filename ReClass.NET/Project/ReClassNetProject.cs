@@ -23,6 +23,7 @@ namespace ReClassNET.Project
 
 		private readonly List<EnumDescription> enums = new List<EnumDescription>();
 		private readonly CommandifiedList<ClassNode> classes = new CommandifiedList<ClassNode>();		// use a commandified list for the set of classes so we get auto undo/redo tracking
+		private readonly Dictionary<Guid, ClassNode> classesByUuid = new Dictionary<Guid, ClassNode>();	// Uuid lookup; a linear scan costs seconds when loading 16k classes
 
 		public IReadOnlyList<EnumDescription> Enums => enums;
 
@@ -55,11 +56,17 @@ namespace ReClassNET.Project
 			// nothing. The removed event is handled separately because ListChangedType.ItemRemoved doesn't give access to the removed element and ElementRemoved does.
 			if (e.ListChangedType == ListChangedType.ItemAdded)
 			{
-				ClassAdded?.Invoke(classes[e.NewIndex]);
+				var node = classes[e.NewIndex];
+				classesByUuid[node.Uuid] = node;
+				ClassAdded?.Invoke(node);
 			}
 		}
 
-		private void Classes_ElementRemoved(object sender, CollectionElementRemovedEventArgs<ClassNode> e) => ClassRemoved?.Invoke(e.InvolvedElement);
+		private void Classes_ElementRemoved(object sender, CollectionElementRemovedEventArgs<ClassNode> e)
+		{
+			classesByUuid.Remove(e.InvolvedElement.Uuid);
+			ClassRemoved?.Invoke(e.InvolvedElement);
+		}
 		private void Enums_ElementRemoved(object sender, CollectionElementRemovedEventArgs<EnumDescription> e) => EnumRemoved?.Invoke(e.InvolvedElement);
 
 		public void Dispose()
@@ -88,7 +95,7 @@ namespace ReClassNET.Project
 		{
 			Contract.Requires(uuid != null);
 
-			return classes.Any(c => c.Uuid.Equals(uuid));
+			return classesByUuid.ContainsKey(uuid);
 		}
 		public bool ContainsClass(string name)
 		{
@@ -101,7 +108,7 @@ namespace ReClassNET.Project
 		{
 			Contract.Requires(uuid != null);
 
-			return classes.First(c => c.Uuid.Equals(uuid));
+			return classesByUuid.TryGetValue(uuid, out var node) ? node : throw new InvalidOperationException($"Unknown class {uuid}");
 		}
 		public ClassNode GetClassByName(string name)
 		{
@@ -121,6 +128,7 @@ namespace ReClassNET.Project
 			var temp = classes.ToList();
 
 			classes.Clear();
+			classesByUuid.Clear();
 
 			foreach (var node in temp)
 			{
