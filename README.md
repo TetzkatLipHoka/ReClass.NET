@@ -65,19 +65,23 @@ This is a port of ReClass to the .NET platform with lots of additional features.
 - Configurable Raw Data Encoding
 - Built-in MCP (Model Context Protocol) server for AI / LLM integration
 - Filterable sections / modules list in the Process Info window with readable (rwxpg) permissions
+- Compact pointer and class instance rows (one row per nested class, switchable in the settings)
+- Projects with tens of thousands of classes load in seconds instead of minutes
 
 ## Plugins
 - [Sample Plugins](https://github.com/ReClassNET/ReClass.NET-SamplePlugin)
-- [Frostbite Plugin](https://github.com/ReClassNET/ReClass.NET-FrostbitePlugin)
-- [MemoryPipe Plugin](https://github.com/ReClassNET/ReClass.NET-MemoryPipePlugin)
-- [LoadBinary Plugin](https://github.com/ReClassNET/ReClass.NET-LoadBinaryPlugin)
-- [Handle Abuser Plugin](https://github.com/ReClassNET/ReClass.NET-HandleAbuser)
-- [Unreal Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-UnrealPlugin) (by [DrP3pp3r](https://github.com/DrP3pp3r))
+- [Frostbite Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-FrostbitePlugin) (.NET 10 build of [the original](https://github.com/ReClassNET/ReClass.NET-FrostbitePlugin))
+- [MemoryPipe Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-MemoryPipePlugin) (.NET 10 build of [the original](https://github.com/ReClassNET/ReClass.NET-MemoryPipePlugin))
+- [LoadBinary Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-LoadBinaryPlugin) (.NET 10 build of [the original](https://github.com/ReClassNET/ReClass.NET-LoadBinaryPlugin))
+- [Handle Abuser Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-HandleAbuser) (.NET 10 build of [the original](https://github.com/ReClassNET/ReClass.NET-HandleAbuser))
+- [Unreal Engine Classes Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-UnrealEngineClassesPlugin) (.NET 10 build of [the original](https://github.com/ReClassNET/ReClass.NET-UnrealEngineClassesPlugin))
+- [Unreal Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-UnrealPlugin) (based on [DrP3pp3r](https://github.com/DrP3pp3r)) - resolves UObject names live from the offsets.json of the [PS4 Unreal dumper](https://github.com/TetzkatLipHoka/ps4-unreal-dumper), UE3 / UE4 / UE5
+- [Il2Cpp Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-Il2CppPlugin) - class names and strings for Unity IL2CPP object pointers, no dump needed
 - [DriverReader](https://github.com/niemand-sec/ReClass.NET-DriverReader) (by [Niemand](https://github.com/niemand-sec))
 - [PciLeech](https://github.com/mgoodings/ReClass.NET-PciLeechPlugin) (by [Dylan Goods](https://github.com/mgoodings/))
 - [ReClass-DMA](https://github.com/dexus1337/ReClass-DMA) (by [dexus](https://github.com/dexus1337/))
 
-- [Playstation 3: TMAPI Plugin](https://github.com/Prefixmodz/ReClass.NET-PS3Plugin)
+- [Playstation 3: TMAPI Plugin](https://github.com/TetzkatLipHoka/ReClass.NET-PS3Plugin) (.NET 10 build of [the original](https://github.com/Prefixmodz/ReClass.NET-PS3Plugin))
 - [Playstation 4: Frame4 Plugin](https://github.com/TetzkatLipHoka/ReClass.Net-Frame4Plugin)
 - [Playstation 4: PS4Debug Plugin](https://github.com/TetzkatLipHoka/ReClass.Net-PS4DebugPlugin)
 
