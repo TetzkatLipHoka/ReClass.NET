@@ -83,6 +83,11 @@
     <None Include="Resources\BuildDate.txt" />
   </ItemGroup>
 
+  <!-- symsrv.dll next to DIA.dll so PDB downloads from symbol servers work. -->
+  <ItemGroup>
+    <Content Include="..\Dependencies\$(Platform)\symsrv.dll" Link="symsrv.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Regenerate the embedded build timestamp on every build (replaces the legacy PreBuildEvent). -->
   <Target Name="WriteBuildDate" BeforeTargets="BeforeBuild">
     <Exec Condition=" '$(OS)' == 'Windows_NT' " Command="powershell -NoProfile -Command &quot;((Get-Date).ToUniversalTime()).ToString('yyyy/MM/dd HH:mm:ss') | Out-File -Encoding utf8 '$(ProjectDir)Resources\BuildDate.txt'&quot;" />
