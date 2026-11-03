@@ -19,6 +19,7 @@ namespace ReClassNET.Forms
 		private System.Windows.Forms.CheckBox colorizeIconsCheckBox;
 		private System.Windows.Forms.CheckBox roundedPanelsCheckBox;
 		private System.Windows.Forms.CheckBox enhancedCaretCheckBox;
+		private System.Windows.Forms.CheckBox compactClassRowsCheckBox;
 		private System.Windows.Forms.CheckBox cppGeneratorShowOffsetCheckBox;
 		private System.Windows.Forms.CheckBox cppGeneratorShowPaddingCheckBox;
 		private System.Windows.Forms.CheckBox highlightChangedValuesCheckBox;
@@ -184,6 +185,7 @@ namespace ReClassNET.Forms
             this.colorizeIconsCheckBox = new System.Windows.Forms.CheckBox();
             this.roundedPanelsCheckBox = new System.Windows.Forms.CheckBox();
             this.enhancedCaretCheckBox = new System.Windows.Forms.CheckBox();
+            this.compactClassRowsCheckBox = new System.Windows.Forms.CheckBox();
             this.highlightChangedValuesCheckBox = new System.Windows.Forms.CheckBox();
             this.showTextCheckBox = new System.Windows.Forms.CheckBox();
             this.showNodeOffsetCheckBox = new System.Windows.Forms.CheckBox();
@@ -540,6 +542,7 @@ namespace ReClassNET.Forms
             // 
             // displayGroupBox
             // 
+            this.displayGroupBox.Controls.Add(this.compactClassRowsCheckBox);
             this.displayGroupBox.Controls.Add(this.rawDataEncodingComboBox);
             this.displayGroupBox.Controls.Add(this.rawDataEncodingLabel);
             this.displayGroupBox.Controls.Add(this.colorizeIconsCheckBox);
@@ -552,7 +555,7 @@ namespace ReClassNET.Forms
             this.displayGroupBox.Controls.Add(this.showNodeAddressCheckBox);
             this.displayGroupBox.Location = new System.Drawing.Point(283, 29);
             this.displayGroupBox.Name = "displayGroupBox";
-            this.displayGroupBox.Size = new System.Drawing.Size(265, 212);
+            this.displayGroupBox.Size = new System.Drawing.Size(265, 235);
             this.displayGroupBox.TabIndex = 2;
             this.displayGroupBox.TabStop = false;
             this.displayGroupBox.Text = "Display";
@@ -577,6 +580,16 @@ namespace ReClassNET.Forms
             this.roundedPanelsCheckBox.Text = "Use rounded panel borders";
             this.roundedPanelsCheckBox.UseVisualStyleBackColor = true;
             // 
+            // compactClassRowsCheckBox
+            // 
+            this.compactClassRowsCheckBox.AutoSize = true;
+            this.compactClassRowsCheckBox.Location = new System.Drawing.Point(6, 180);
+            this.compactClassRowsCheckBox.Name = "compactClassRowsCheckBox";
+            this.compactClassRowsCheckBox.Size = new System.Drawing.Size(180, 17);
+            this.compactClassRowsCheckBox.TabIndex = 12;
+            this.compactClassRowsCheckBox.Text = "Compact Pointer and Class Rows";
+            this.compactClassRowsCheckBox.UseVisualStyleBackColor = true;
+            // 
             // enhancedCaretCheckBox
             // 
             this.enhancedCaretCheckBox.AutoSize = true;
@@ -591,7 +604,7 @@ namespace ReClassNET.Forms
             //
             this.rawDataEncodingComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.rawDataEncodingComboBox.FormattingEnabled = true;
-            this.rawDataEncodingComboBox.Location = new System.Drawing.Point(125, 183);
+            this.rawDataEncodingComboBox.Location = new System.Drawing.Point(125, 206);
             this.rawDataEncodingComboBox.Name = "rawDataEncodingComboBox";
             this.rawDataEncodingComboBox.Size = new System.Drawing.Size(131, 21);
             this.rawDataEncodingComboBox.TabIndex = 9;
@@ -599,7 +612,7 @@ namespace ReClassNET.Forms
             // rawDataEncodingLabel
             //
             this.rawDataEncodingLabel.AutoSize = true;
-            this.rawDataEncodingLabel.Location = new System.Drawing.Point(6, 186);
+            this.rawDataEncodingLabel.Location = new System.Drawing.Point(6, 209);
             this.rawDataEncodingLabel.Name = "rawDataEncodingLabel";
             this.rawDataEncodingLabel.Size = new System.Drawing.Size(104, 13);
             this.rawDataEncodingLabel.TabIndex = 8;

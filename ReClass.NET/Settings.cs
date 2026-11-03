@@ -49,6 +49,9 @@ namespace ReClassNET
 
 		public bool ShowNodeText { get; set; } = true;
 
+		/// <summary>Draws a pointer or instance of a class as one row instead of separate Instance and Class rows.</summary>
+		public bool CompactClassRows { get; set; } = true;
+
 		public bool HighlightChangedValues { get; set; } = true;
 
 		public Encoding RawDataEncoding { get; set; } = Encoding.Default;
