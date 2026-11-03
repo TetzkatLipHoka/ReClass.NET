@@ -14,6 +14,8 @@ namespace ReClass.NET_Tests.Extensions
 		{
 			{ Encoding.ASCII, 1 },
 			{ Encoding.GetEncoding(1252), 1 },
+			{ Encoding.GetEncoding(1251), 1 },
+			{ Encoding.GetEncoding(866), 1 },
 			{ Encoding.UTF8, 1 },
 			{ Encoding.Unicode, 2 },
 			{ Encoding.BigEndianUnicode, 2 },
@@ -29,7 +31,7 @@ namespace ReClass.NET_Tests.Extensions
 
 		public static IEnumerable<object[]> GetTestSimpleByteCountNotImplementedData() => Encoding.GetEncodings()
 			.Select(e => e.GetEncoding())
-			.WhereNot(e => e.IsSameCodePage(Encoding.ASCII) || e.IsSameCodePage(Encoding.UTF8) || e.IsSameCodePage(Encoding.Unicode) || e.IsSameCodePage(Encoding.BigEndianUnicode) || e.IsSameCodePage(Encoding.UTF32) || e.CodePage == 1252)
+			.WhereNot(e => e.IsSingleByte || e.IsSameCodePage(Encoding.ASCII) || e.IsSameCodePage(Encoding.UTF8) || e.IsSameCodePage(Encoding.Unicode) || e.IsSameCodePage(Encoding.BigEndianUnicode) || e.IsSameCodePage(Encoding.UTF32))
 			.Select(e => new object[] { e });
 
 		[Theory]

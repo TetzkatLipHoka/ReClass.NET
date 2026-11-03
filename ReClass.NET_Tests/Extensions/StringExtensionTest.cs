@@ -10,7 +10,8 @@ namespace ReClass.NET_Tests.Extensions
 	{
 		public static TheoryData<char> GetTestIsPrintableData() => new TheoryData<char>
 		{
-			'0', '9', ' ', 'a', 'A', 'z', 'Z', '-', '_', '°', '^', '"', '\\', '\"', '&', '@', '$', '|', '<', '>', ';', ',', '.', ':', '#', '*', '+', '~', '`', '´', 'ß', '?', '=', '(', ')', '[', ']', '{', '}'
+			'0', '9', ' ', 'a', 'A', 'z', 'Z', '-', '_', '°', '^', '"', '\\', '\"', '&', '@', '$', '|', '<', '>', ';', ',', '.', ':', '#', '*', '+', '~', '`', '´', 'ß', '?', '=', '(', ')', '[', ']', '{', '}',
+			'\u0080', '\u009A', '\u009F', 'я', 'Ж' // 0x80-0x9F are letters in 8-bit code pages such as Windows-1251
 		};
 
 		[Theory]
@@ -22,7 +23,7 @@ namespace ReClass.NET_Tests.Extensions
 
 		public static TheoryData<char> GetTestIsNotPrintableData() => new TheoryData<char>
 		{
-			'\u0000','\u0001', '\u0002', '\u009A','\u009B', '\u009C', '\u009D','\u009E', '\u009F'
+			'\u0000', '\u0001', '\u0002', '\u001F', '\u007F', '\uFFFD'
 		};
 
 		[Theory]
@@ -87,11 +88,15 @@ namespace ReClass.NET_Tests.Extensions
 			{ new [] { '\0' }, 0.0f },
 			{ new [] { 'a' }, 1.0f },
 			{ new [] { '\0', 'a' }, 0.0f },
-			{ new [] { 'a', '\0' }, 0.5f },
+			{ new [] { 'a', '\0' }, 1.0f },           // a NUL terminates the data, the prefix decides
 			{ new [] { '\0', 'a', 'a' }, 0.0f },
-			{ new [] { 'a', 'a', '\0' }, 2 / 3.0f },
-			{ new [] { 'a', 'a', '\0', '\0' }, 0.5f },
-			{ new [] { 'a', 'a', '\0', '\0', '\0' }, 2 / 5.0f }
+			{ new [] { 'a', 'a', '\0' }, 1.0f },
+			{ new [] { 'a', 'a', '\0', '\0' }, 1.0f },
+			{ new [] { 'a', 'a', '\0', 'b', '\0' }, 1.0f },
+			{ new [] { 'a', '\u0001' }, 0.5f },       // counting valid characters stops at the first invalid one
+			{ new [] { 'a', 'a', '\u0001' }, 2 / 3.0f },
+			{ new [] { 'a', '\u0001', 'a' }, 1 / 3.0f },
+			{ new [] { 'a', 'a', '\u0001', '\u0001', '\u0001' }, 2 / 5.0f }
 		};
 
 		[Theory]
@@ -113,13 +118,11 @@ namespace ReClass.NET_Tests.Extensions
 
 		[Theory]
 		[InlineData]
-		[InlineData('a', '\0')]
 		[InlineData('\0', 'a')]
-		[InlineData('a', 'a', '\0')]
-		[InlineData('a', 'a', 'f', '\0')]
-		[InlineData('a', 'a', '\0', 'f')]
-		[InlineData('a', '\0', 'a', 'f')]
 		[InlineData('\0', 'a', 'a', 'f')]
+		[InlineData('a', '\u0001')]
+		[InlineData('a', 'a', '\u0001', 'f')]
+		[InlineData('a', '\uFFFD', 'a', 'f')]
 		public void TestIsNotPrintableData(params char[] sut)
 		{
 			Check.That(sut.IsPrintableData()).IsFalse();
@@ -136,15 +139,14 @@ namespace ReClass.NET_Tests.Extensions
 
 		[Theory]
 		[InlineData]
-		[InlineData('a', '\0')]
 		[InlineData('\0', 'a')]
-		[InlineData('a', 'a', '\0')]
-		[InlineData('a', 'a', '\0', 'f')]
-		[InlineData('a', 'a', '\0', '\0')]
-		[InlineData('a', '\0', 'a', 'f')]
+		[InlineData('a', '\u0001')]
+		[InlineData('a', 'a', '\u0001', 'f')]
+		[InlineData('a', '\u0001', 'a', 'f')]
+		[InlineData('1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'a', 'b', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001')]
 		public void TestIsNotLikelyPrintableData(params char[] sut)
 		{
-			Check.That(sut.IsPrintableData()).IsFalse();
+			Check.That(sut.IsLikelyPrintableData()).IsFalse();
 		}
 
 		[Theory]
